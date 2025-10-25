@@ -1,5 +1,6 @@
 // models/processing_rule.dart
 class ProcessingRule {
+  final int? id;
   final String rule;
   final String description;
   final bool isActive;
@@ -10,10 +11,12 @@ class ProcessingRule {
     required this.description,
     required this.isActive,
     required this.execOrder,
+    this.id,
   });
 
   factory ProcessingRule.fromJson(Map<String, dynamic> json) {
     return ProcessingRule(
+      id: json['id'] ?? '',
       rule: json['rule'] ?? '',
       description: json['description'] ?? '',
       isActive: json['isActive'] ?? false,
@@ -31,12 +34,14 @@ class ProcessingRule {
   }
 
   ProcessingRule copyWith({
+    int? id,
     String? rule,
     String? description,
     bool? isActive,
     double? execOrder,
   }) {
     return ProcessingRule(
+      id: id ?? this.id,
       rule: rule ?? this.rule,
       description: description ?? this.description,
       isActive: isActive ?? this.isActive,

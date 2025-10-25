@@ -270,7 +270,7 @@ class RuleItemWidget extends StatelessWidget {
               onPressed: () {
                 Navigator.of(context).pop();
                 context.read<RuleBloc>().add(
-                  DeleteRuleEvent(ruleId: rule.execOrder.toInt()),
+                  DeleteRuleEvent(ruleId: rule.id ?? 0),
                 );
               },
               style: TextButton.styleFrom(foregroundColor: Colors.red),
