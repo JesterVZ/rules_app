@@ -38,7 +38,7 @@ class RulesScreen extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: () {
-              context.read<RuleBloc>().add(LoadRulesEvent());
+              context.read<RuleBloc>().add(RefreshRules());
             },
           ),
         ],

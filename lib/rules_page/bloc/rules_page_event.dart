@@ -5,6 +5,8 @@ sealed class RuleEvent {}
 
 class LoadRulesEvent extends RuleEvent {}
 
+class RefreshRules extends RuleEvent {}
+
 class CreateRuleEvent extends RuleEvent {
   final ProcessingRule rule;
 

@@ -14,6 +14,7 @@ class RuleBloc extends Bloc<RuleEvent, RuleState> {
     on<LoadRulesEvent>(_onLoadRules);
     on<CreateRuleEvent>(_onCreateRule);
     on<DeleteRuleEvent>(_onDeleteRule);
+    on<RefreshRules>(_onRefreshRule);
   }
 
   Future<void> _onLoadRules(
@@ -26,12 +27,13 @@ class RuleBloc extends Bloc<RuleEvent, RuleState> {
       final rules = await ruleRepository.getRules();
       emit(state.copyWith(rulesState: AsyncState.success(rules)));
     } catch (error, stackTrace) {
-      emit(state.copyWith(
-        rulesState: AsyncState.error(error: error, stackTrace: stackTrace),
-      ));
+      emit(
+        state.copyWith(
+          rulesState: AsyncState.error(error: error, stackTrace: stackTrace),
+        ),
+      );
     }
   }
-
 
   Future<void> _onDeleteRule(
     DeleteRuleEvent event,
@@ -41,10 +43,8 @@ class RuleBloc extends Bloc<RuleEvent, RuleState> {
     if (currentRules != null) {
       final updatedRules = List<ProcessingRule>.from(currentRules)
         ..removeWhere((rule) => rule.execOrder.toInt() == event.ruleId);
-      
-      emit(state.copyWith(
-        rulesState: AsyncState.success(updatedRules),
-      ));
+
+      emit(state.copyWith(rulesState: AsyncState.success(updatedRules)));
     }
 
     try {
@@ -52,33 +52,48 @@ class RuleBloc extends Bloc<RuleEvent, RuleState> {
       add(LoadRulesEvent());
     } catch (error, stackTrace) {
       if (currentRules != null) {
-        emit(state.copyWith(
-          rulesState: AsyncState.success(currentRules),
-        ));
+        emit(state.copyWith(rulesState: AsyncState.success(currentRules)));
       }
-      emit(state.copyWith(
-        rulesState: AsyncState.error(error: error, stackTrace: stackTrace),
-      ));
+      emit(
+        state.copyWith(
+          rulesState: AsyncState.error(error: error, stackTrace: stackTrace),
+        ),
+      );
     }
   }
 
   Future<void> _onCreateRule(
-  CreateRuleEvent event,
-  Emitter<RuleState> emit,
-) async {
-  try {
-    final currentRules = state.rulesState.dataOrNull;
-    if (currentRules != null) {
-      emit(state.copyWith(
-        rulesState: AsyncState.loading(currentRules),
-      ));
+    CreateRuleEvent event,
+    Emitter<RuleState> emit,
+  ) async {
+    try {
+      final currentRules = state.rulesState.dataOrNull;
+      if (currentRules != null) {
+        emit(state.copyWith(rulesState: AsyncState.loading(currentRules)));
+      }
+      await ruleRepository.createRule(event.rule);
+      add(LoadRulesEvent());
+    } catch (error, stackTrace) {
+      emit(
+        state.copyWith(
+          rulesState: AsyncState.error(error: error, stackTrace: stackTrace),
+        ),
+      );
     }
-    await ruleRepository.createRule(event.rule);
-    add(LoadRulesEvent());
-  } catch (error, stackTrace) {
-    emit(state.copyWith(
-      rulesState: AsyncState.error(error: error, stackTrace: stackTrace),
-    ));
   }
-}
+
+  Future<void> _onRefreshRule(
+    RefreshRules event,
+    Emitter<RuleState> emit,
+  ) async {
+    try {
+      await ruleRepository.refreshRules();
+    } catch (e, st) {
+      emit(
+        state.copyWith(
+          rulesState: AsyncState.error(error: e, stackTrace: st),
+        ),
+      );
+    }
+  }
 }

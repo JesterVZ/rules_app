@@ -47,4 +47,11 @@ class RuleRepository {
       throw Exception('Failed to delete rule: ${response.statusCode}');
     }
   }
+
+  Future<void> refreshRules() async {
+    await client.post(
+      Uri.parse('$_baseUrl/refresh'),
+      headers: {'Content-Type': 'application/json'},
+    );
+  }
 }
